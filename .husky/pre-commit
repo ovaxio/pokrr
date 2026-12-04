@@ -1,1 +1,8 @@
+# Node du projet (.nvmrc) si le shell a démarré hors du dépôt : ~/.zshenv ne le met en PATH
+# que dans un shell lancé depuis le dépôt. Sans cela, knip échoue sous un shell x86 (Rosetta)
+# parce que node_modules contient les binaires natifs ARM64.
+if [ -f .nvmrc ] && [ -d "${NVM_DIR:-$HOME/.nvm}/versions/node/v$(cat .nvmrc)/bin" ]; then
+  PATH="${NVM_DIR:-$HOME/.nvm}/versions/node/v$(cat .nvmrc)/bin:$PATH"
+  export PATH
+fi
 npm run knip
