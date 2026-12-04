@@ -115,8 +115,8 @@ export const LIMITS = {
 // Le client ne se reconnecte pas sur ce code (src/lib/usePokrrRoom.ts).
 export const ROOM_EXPIRED_CLOSE_CODE = 4001;
 
-// Connexion restée sans `join` trop longtemps. Le client se reconnecte sur ce code,
-// comme sur tout code autre que 4001.
+// Connexion restée sans `join` trop longtemps. Le client se reconnecte sur ce code
+// s'il est visible, pas quand l'onglet est caché (src/lib/reconnectPolicy.ts).
 export const JOIN_TIMEOUT_CLOSE_CODE = 4002;
 
 // --- Timer ---

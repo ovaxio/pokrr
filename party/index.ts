@@ -66,9 +66,11 @@ export class PokrrRoom extends Server<Env> {
         if (this.handleShot(msg, voterId)) this.touchActivity();
         return;
       }
-      this.dispatch(msg, sender, voterId);
+      const isRejoin = this.dispatch(msg, sender, voterId);
       // Seule une action acceptée d'un joueur joint repousse la coupure d'inactivité.
-      if (sender.state?.voterId) this.touchActivity();
+      // Le `join` automatique d'une reconnexion ne compte pas : sinon un onglet oublié,
+      // qui se reconnecte à chaque coupure réseau, garde la salle active indéfiniment.
+      if (sender.state?.voterId && !isRejoin) this.touchActivity();
       this.broadcastWithAutoReveal(msg.type);
     } catch (e) {
       if (e instanceof GameError) {
@@ -118,7 +120,8 @@ export class PokrrRoom extends Server<Env> {
     return true;
   }
 
-  private dispatch(msg: ClientMessage, conn: Connection<ConnState>, voterId: string | null): void {
+  // Retourne vrai quand la trame est le `join` d'un joueur déjà présent (reconnexion).
+  private dispatch(msg: ClientMessage, conn: Connection<ConnState>, voterId: string | null): boolean {
     switch (msg.type) {
       case "join": {
         const cleanId = this.valid(sanitizeVoterId(msg.voterId), "voterId invalide");
@@ -126,6 +129,7 @@ export class PokrrRoom extends Server<Env> {
         if (voterId && voterId !== cleanId) {
           throw new GameError("forbidden", "Connexion déjà associée à un autre joueur");
         }
+        const isRejoin = this.game.hasPlayer(cleanId);
         this.game.join(conn.id, cleanId, cleanName, msg.asViewer);
         conn.setState({ voterId: cleanId });
         const guard = this.guards.get(conn.id);
@@ -139,8 +143,9 @@ export class PokrrRoom extends Server<Env> {
           voter: truncId(cleanId),
           is_admin: this.game.isAdmin(cleanId),
           players: this.game.playerCount(),
+          rejoin: isRejoin,
         });
-        break;
+        return isRejoin;
       }
       case "set_name": {
         const name = this.valid(sanitizeName(msg.name), "Pseudo invalide");
@@ -239,6 +244,7 @@ export class PokrrRoom extends Server<Env> {
       default:
         throw new GameError("invalid", "Type de message inconnu");
     }
+    return false;
   }
 
   // --- Infrastructure helpers ---

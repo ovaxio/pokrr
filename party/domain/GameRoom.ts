@@ -90,6 +90,10 @@ export class GameRoom {
 
   // --- Game commands (throw GameError on invalid) ---
 
+  hasPlayer(voterId: string): boolean {
+    return this.players.has(voterId);
+  }
+
   join(connId: string, voterId: string, name: string, asViewer?: boolean): void {
     const isFirst = this.players.size === 0;
     const effectiveAsViewer = isFirst ? asViewer !== false : asViewer === true;

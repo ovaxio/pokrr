@@ -152,6 +152,32 @@ console.log("\n→ Phase D : reconnexion après 4002, l'échéance de la salle n
   );
 }
 
+// Reproduit la boucle constatée en prod (diagnostic du 2026-12-03) : un onglet joint gardait sa
+// salle active en se reconnectant, car son `join` automatique repoussait la coupure d'inactivité.
+console.log("\n→ Phase E : un `join` de reconnexion ne repousse pas l'échéance de la salle");
+{
+  const room = `smoke-idle-e-${Date.now()}`;
+  const alice = await connect("alice-e", urlFor(room));
+  send(alice, { type: "join", voterId: "voter-alice-e", name: "Alice" });
+  const tE = Date.now();
+  alice.close();
+  await sleep(IDLE / 2);
+  const alice2 = await connect("alice2-e", urlFor(room));
+  send(alice2, { type: "join", voterId: "voter-alice-e", name: "Alice" });
+  await sleep(300);
+  expect(
+    alice2.lastState?.players.filter((p) => p.voterId === "voter-alice-e").length === 1,
+    "la reconnexion retrouve le joueur sans doublon",
+  );
+  expect(alice2.closeCode === undefined, "la reconnexion reste ouverte : la salle n'est pas encore expirée");
+  while (alice2.closeCode === undefined && Date.now() - tE < IDLE * 2 + 3000) await sleep(50);
+  expect(alice2.closeCode === EXPIRED_CODE, `la reconnexion est fermée en ${EXPIRED_CODE}`);
+  expect(
+    alice2.closedAt !== undefined && within(alice2.closedAt - tE, IDLE, 500, 1500),
+    "la salle expire à IDLE après le premier join, pas après le join de reconnexion",
+  );
+}
+
 console.log("\n→ Phase F : priorité admin d'une connexion sans join");
 {
   const room = `smoke-idle-f2-${Date.now()}`;

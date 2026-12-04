@@ -52,6 +52,14 @@ describe("GameRoom — join", () => {
     expect(room.snapshot("test").players).toHaveLength(1);
   });
 
+  it("hasPlayer tells a reconnection from a first join", () => {
+    const room = new GameRoom();
+    expect(room.hasPlayer("alice")).toBe(false);
+    join(room, "c1", "alice", "Alice");
+    expect(room.hasPlayer("alice")).toBe(true);
+    expect(room.hasPlayer("bob")).toBe(false);
+  });
+
   it("deduplicates names — second Alice becomes Alice (2)", () => {
     const room = new GameRoom();
     join(room, "c1", "alice", "Alice");

@@ -11,6 +11,7 @@ import {
   type ServerMessage,
 } from "../../party/types";
 import { getOrCreateVoterId } from "./voterId";
+import { shouldAutoReconnect } from "./reconnectPolicy";
 
 type RoomStatus = "connecting" | "joining" | "joined" | "kicked" | "expired" | "error";
 
@@ -39,6 +40,8 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
   const asViewerRef = useRef(asViewer);
   // Évite le double-envoi de join sur la même connexion.
   const joinSentRef = useRef(false);
+  // Connexion fermée alors que l'onglet était caché : reconnexion différée au retour au premier plan.
+  const waitingForVisible = useRef(false);
   // Un abonnement plutôt qu'un state : le batching React ne peut pas fusionner deux
   // tirs proches, et un tir ne re-rend pas la salle.
   const listenersRef = useRef(new Set<(shot: ProjectileThrownMessage) => void>());
@@ -57,7 +60,7 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
     const socket = new PartySocket({
       host,
       room: roomId,
-      shouldReconnectOnClose: (e) => e.code !== ROOM_EXPIRED_CLOSE_CODE,
+      shouldReconnectOnClose: (e) => shouldAutoReconnect(e.code, document.visibilityState),
     });
     socketRef.current = socket;
     joinSentRef.current = false;
@@ -117,16 +120,26 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
       }
       setStatus("connecting");
       joinSentRef.current = false; // Permettre le re-join sur reconnexion automatique.
+      // Fermée pendant que l'onglet est caché : la reconnexion attend le retour au premier plan.
+      waitingForVisible.current = document.visibilityState !== "visible";
+    };
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState !== "visible" || !waitingForVisible.current) return;
+      if (socket.readyState === WebSocket.CLOSED) socket.reconnect();
+      waitingForVisible.current = false;
     };
 
     socket.addEventListener("open", onOpen);
     socket.addEventListener("message", onMessage);
     socket.addEventListener("close", onClose);
+    document.addEventListener("visibilitychange", onVisibilityChange);
 
     return () => {
       socket.removeEventListener("open", onOpen);
       socket.removeEventListener("message", onMessage);
       socket.removeEventListener("close", onClose);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
       socket.close();
       socketRef.current = null;
     };

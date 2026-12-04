@@ -8,5 +8,8 @@
     "bindings": [{ "name": "Main", "class_name": "PokrrRoom" }]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PokrrRoom"] }],
-  "dev": { "port": 1999 }
+  "dev": { "port": 1999 },
+  // Workers Logs : historique des événements du Worker (join_timeout, room_expired) par salle.
+  // Sans cela, `wrangler tail` ne voit que le temps réel.
+  "observability": { "enabled": true }
 }
