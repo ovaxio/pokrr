@@ -375,8 +375,15 @@ function onBeforeConnect(req: Request): Request | Response {
     log("rate_limited", { ip: ip ? ip.slice(0, 8) : "-" });
     return new Response("Too Many Requests", { status: 429 });
   }
-  // L'id de connexion doit venir du serveur : deux sockets au même ?_pk= partageraient une entrée de la table.
+  // Identification client (UA, IP) : permet de tracer un client fantôme qui
+  // reconnecte en boucle et brûle le quota de durée (incident du 2026-12-10).
   const url = new URL(req.url);
+  log("ws_connect", {
+    room: url.pathname.split("/").pop() ?? "",
+    ip: ip ? ip.slice(0, 8) : "-",
+    ua: (req.headers.get("user-agent") ?? "").slice(0, 80),
+  });
+  // L'id de connexion doit venir du serveur : deux sockets au même ?_pk= partageraient une entrée de la table.
   if (!url.searchParams.has("_pk")) return req;
   url.searchParams.delete("_pk");
   return new Request(url, req);
