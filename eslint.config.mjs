@@ -9,8 +9,8 @@ const eslintConfig = defineConfig([
   sonarjs.configs.recommended,
   {
     rules: {
-      // Dette existante, visible sans bloquer la CI.
-      "sonarjs/cognitive-complexity": "warn",
+      // Seuil que le code respecte déjà (sauf PlayerCard, exempté sur place) : bloque les nouveaux dépassements.
+      "sonarjs/cognitive-complexity": ["error", 25],
       // Les ternaires imbriqués sont l'usage du repo pour les classes et libellés JSX.
       "sonarjs/no-nested-conditional": "off",
       // `Card = string` est un terme du domaine (voir le glossaire d'AGENTS.md).
