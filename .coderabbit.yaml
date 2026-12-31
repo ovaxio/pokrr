@@ -6,7 +6,7 @@ tone_instructions: "Direct et factuel. Ne signale que des problèmes concrets, a
 reviews:
   profile: chill
   # Le résumé va dans le commentaire CodeRabbit, pas dans la description de la PR.
-  high_level_summary: false
+  high_level_summary: true
   high_level_summary_in_walkthrough: true
   sequence_diagrams: false
   estimate_code_review_effort: false
