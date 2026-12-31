@@ -128,7 +128,7 @@ export default function ResultsPanel({
   );
 }
 
-function buildMarkdown(
+export function buildMarkdown(
   players: PlayerView[],
   stats: ReturnType<typeof computeStats>,
   story: string,
@@ -149,6 +149,8 @@ function buildMarkdown(
   if (stats.consensus) {
     lines.push(`**${d.mdConsensusPrefix}** ${stats.distribution[0].card}.`);
   }
+  if (lines.at(-1) !== "") lines.push("");
+  lines.push("[pokrr.app](https://pokrr.app)");
   return lines.join("\n");
 }
 
