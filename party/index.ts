@@ -15,7 +15,7 @@ const RATE_LIMIT_CLOSE_CODE = 1008;
 const FRAME_TOO_BIG_CLOSE_CODE = 1009;
 
 export class PokrrRoom extends Server<Env> {
-  static options = { hibernate: false };
+  static readonly options = { hibernate: false };
 
   private game = new GameRoom();
   private electionTimer: ReturnType<typeof setTimeout> | null = null;

@@ -1,10 +1,37 @@
 import { defineConfig, globalIgnores } from "eslint/config";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
+import sonarjs from "eslint-plugin-sonarjs";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  sonarjs.configs.recommended,
+  {
+    rules: {
+      // Dette existante, visible sans bloquer la CI.
+      "sonarjs/cognitive-complexity": "warn",
+      // Les ternaires imbriqués sont l'usage du repo pour les classes et libellés JSX.
+      "sonarjs/no-nested-conditional": "off",
+      // `Card = string` est un terme du domaine (voir le glossaire d'AGENTS.md).
+      "sonarjs/redundant-type-aliases": "off",
+    },
+  },
+  {
+    files: ["tests/**"],
+    rules: {
+      // Les tests d'origine WebSocket ont besoin d'URL en http.
+      "sonarjs/no-clear-text-protocols": "off",
+      "sonarjs/no-floating-point-equality": "off",
+      // `!(a >= b)` détecte aussi NaN, contrairement à `a < b`.
+      "sonarjs/no-inverted-boolean-check": "off",
+    },
+  },
+  {
+    // Les smokes définissent leur propre `expect(condition, message)`, complet en un appel.
+    files: ["scripts/smoke-*.mjs"],
+    rules: { "sonarjs/no-incomplete-assertions": "off" },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:
@@ -15,6 +42,9 @@ const eslintConfig = defineConfig([
     // Etat local de wrangler dev et types generes par `npm run party:types` (hors git).
     ".wrangler/**",
     "party/worker-configuration.d.ts",
+    // Skills d'agents (hors git), absents de la CI.
+    ".claude/skills/**",
+    ".github/skills/**",
   ]),
 ]);
 
