@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# AGENTS.md est lu automatiquement par CodeRabbit : ne pas en recopier les règles ici.
+language: fr-FR
+tone_instructions: "Direct et factuel. Ne signale que des problèmes concrets, avec leur impact. Pas de compliments ni de remarques de style déjà couvertes par ESLint. N'utilise jamais de tiret cadratin."
+
+reviews:
+  profile: chill
+  # Le résumé va dans le commentaire CodeRabbit, pas dans la description de la PR.
+  high_level_summary: false
+  high_level_summary_in_walkthrough: true
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  suggested_labels: false
+  suggested_reviewers: false
+  in_progress_fortune: false
+  auto_review:
+    enabled: true
+    drafts: false
+    # Le quota open source est d'environ une review par heure : on le garde pour le code écrit à la main.
+    ignore_usernames:
+      - "dependabot[bot]"
+  path_instructions:
+    - path: "party/**"
+      instructions: |
+        Worker Cloudflare en production, état des salles en mémoire uniquement.
+        Vérifie en priorité : votes jamais envoyés aux autres clients avant la révélation,
+        contrôle d'origine et rate limit, minuteries annulées à la fermeture (sinon elles retiennent
+        le Durable Object et consomment le quota gratuit), compatibilité avec un client déjà ouvert.
+        Tout changement du protocole (party/types.ts) doit être répercuté côté client et dans les smokes.
+    - path: "src/i18n/{fr,en}.ts"
+      instructions: |
+        Toute clé ajoutée ou modifiée dans une langue doit l'être dans l'autre, avec le même sens.
+        Les textes ne doivent promettre ni vote asynchrone, ni durée de salle de 4 h, ni données conservées.
+    - path: "scripts/smoke-*.mjs"
+      instructions: |
+        Signale toute attente de durée fixe placée avant une assertion qui attend un changement d'état :
+        il faut attendre la condition. Une durée fixe reste légitime pour vérifier qu'une chose n'arrive pas.
