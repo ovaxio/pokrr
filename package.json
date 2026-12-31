@@ -47,7 +47,7 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "concurrently": "^10.0.7",
-    "eslint": "^10",
+    "eslint": "^10.17.0",
     "eslint-config-next": "16.5.3",
     "eslint-plugin-sonarjs": "^4.2.3",
     "husky": "^9.1.7",
@@ -58,6 +58,9 @@
     "wrangler": "^4.158.0"
   },
   "overrides": {
+    "miniflare": {
+      "ws": "^8.23.4"
+    },
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^7.1.6"
     }
