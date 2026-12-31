@@ -126,7 +126,7 @@ export default function RoomPreview({ locale }: { locale: string }) {
                 </div>
                 <div className="rounded-md border border-indigo-700 bg-indigo-950/40 px-3 py-2 text-center">
                   <div className="text-xs uppercase tracking-wider text-muted">
-                    {isFr ? "Suggestion" : "Suggestion"}
+                    Suggestion
                   </div>
                   <div className="mt-0.5 text-2xl font-bold text-indigo-200">8</div>
                 </div>
@@ -135,7 +135,7 @@ export default function RoomPreview({ locale }: { locale: string }) {
               {/* Distribution */}
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-muted">
-                  {isFr ? "Distribution" : "Distribution"}
+                  Distribution
                 </p>
                 <div className="space-y-1.5">
                   {DISTRIBUTION.map(({ card, count }, idx) => (
@@ -151,7 +151,7 @@ export default function RoomPreview({ locale }: { locale: string }) {
                         />
                       </div>
                       <span className="w-14 text-right text-xs text-muted">
-                        {count} {count > 1 ? (isFr ? "votes" : "votes") : (isFr ? "vote" : "vote")}
+                        {count} {count > 1 ? "votes" : "vote"}
                       </span>
                     </div>
                   ))}
@@ -204,11 +204,11 @@ export default function RoomPreview({ locale }: { locale: string }) {
                   {isFr ? "Auto-révéler" : "Auto-reveal"}
                 </label>
                 <span>
-                  {isFr ? "Deck" : "Deck"} :{" "}
+                  Deck :{" "}
                   <strong className="text-fg">Fibonacci</strong>
                 </span>
                 <div className="flex items-center gap-1">
-                  <span>{isFr ? "Timer" : "Timer"} :</span>
+                  <span>Timer :</span>
                   {["1 min", "5 min", "10 min"].map((t) => (
                     <span
                       key={t}
