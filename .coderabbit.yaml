@@ -16,6 +16,8 @@ reviews:
   auto_review:
     enabled: true
     drafts: false
+    # Pas de review à chaque push : la redemander avec `@coderabbitai review`.
+    auto_incremental_review: false
     # Le quota open source est d'environ une review par heure : on le garde pour le code écrit à la main.
     ignore_usernames:
       - "dependabot[bot]"
