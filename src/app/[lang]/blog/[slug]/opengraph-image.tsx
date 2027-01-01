@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { getPost, type Lang } from "@/content/blog/registry";
+import { splitTitle } from "@/lib/splitTitle";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -13,20 +14,7 @@ export default async function BlogOGImage({
   const post = getPost(lang as Lang, slug);
   const title = post?.title ?? "pokrr — Planning Poker";
 
-  // Truncate title for display: split into two lines at a natural word boundary
-  const words = title.split(" ");
-  let line1 = "";
-  let line2 = "";
-  for (const word of words) {
-    if ((line1 + " " + word).trim().length <= 42) {
-      line1 = (line1 + " " + word).trim();
-    } else {
-      line2 = (line2 + " " + word).trim();
-    }
-  }
-  if (line2.length > 52) {
-    line2 = line2.slice(0, 50) + "…";
-  }
+  const [line1, line2] = splitTitle(title);
 
   return new ImageResponse(
     (
