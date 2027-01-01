@@ -16,7 +16,10 @@ describe("splitTitle", () => {
 
   it("restitue chaque titre du blog, tronqué au plus en fin de seconde ligne", () => {
     const titles = [...registry.fr, ...registry.en].map((p) => p.title);
-    const altered = titles.filter((t) => !t.startsWith(splitTitle(t).join(" ").trim().replace(/…$/, "")));
+    const altered = titles.filter((t) => {
+      const shown = splitTitle(t).join(" ").trim();
+      return shown.endsWith("…") ? !t.startsWith(shown.slice(0, -1)) : shown !== t;
+    });
     expect(altered).toEqual([]);
   });
 });
