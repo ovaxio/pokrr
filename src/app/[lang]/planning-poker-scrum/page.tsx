@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { locales } from "@/i18n/shared";
@@ -307,16 +306,15 @@ export default async function ScrumPage({ params }: Props) {
           <section className="space-y-6">
             <h1
               className="anim-fade-up text-4xl font-bold tracking-tight text-balance sm:text-5xl"
-              style={{ "--delay": "0ms" } as CSSProperties}
             >
               {c.title}
             </h1>
-            <div className="anim-fade-up space-y-3 text-lg text-fg-soft" style={{ "--delay": "80ms" } as CSSProperties}>
+            <div className="anim-fade-up space-y-3 text-lg text-fg-soft [--delay:80ms]">
               <p>{c.lead1}</p>
               <p>{c.lead2}</p>
               <p className="text-fg font-medium">{c.lead3}</p>
             </div>
-            <div className="anim-fade-up flex flex-col gap-3 sm:flex-row sm:items-center" style={{ "--delay": "160ms" } as CSSProperties}>
+            <div className="anim-fade-up flex flex-col gap-3 sm:flex-row sm:items-center [--delay:160ms]">
               <Link
                 href={`/${locale}`}
                 className="inline-block rounded-lg bg-accent px-6 py-3 font-semibold text-white hover:opacity-90 transition-opacity"
