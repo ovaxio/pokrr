@@ -67,7 +67,7 @@ const organizationJsonLd = {
   name: "pokrr",
   url: SITE_URL,
   description:
-    "Planning poker gratuit en ligne pour équipes agile et Scrum. Sans inscription, sans pub, sans données stockées.",
+    "Planning poker gratuit en ligne pour équipes agile et Scrum. Sans inscription, sans pub, sans données personnelles stockées.",
   foundingDate: "2025",
   knowsAbout: [
     "Planning Poker",

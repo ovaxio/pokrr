@@ -2,13 +2,13 @@ import type { Dict } from "./types";
 
 export const en: Dict = {
   tagline: "Free online planning poker, no sign-up. Estimate sprint stories with your team, no ads.",
-  trustLine: "No signup · No data stored · GDPR-friendly",
+  trustLine: "No signup · No personal data stored · GDPR-friendly",
   createRoom: "Create a room",
   or: "or",
   joinRoomLabel: "Join a room",
   joinRoomPlaceholder: "Room code",
   joinRoomSubmit: "Join",
-  pageFooter: "No data stored server-side. A room is deleted a few minutes after the last participant leaves.",
+  pageFooter: "No personal data stored server-side. A room is deleted a few minutes after the last participant leaves.",
 
   howToTitle: "How to run a planning poker session online",
   featuresTitle: "Why pokrr?",
@@ -102,7 +102,7 @@ export const en: Dict = {
   kicked: "You were removed from this room.",
   sessionExpiredTitle: "Session expired",
   sessionExpiredBody:
-    "No activity in this room for 2 hours, so it was closed and its content cleared. The same link opens a new, empty room.",
+    "No activity in this room for 2 hours, so it was closed and its content cleared. You can reopen it, empty, with the same link.",
   sessionExpiredCta: "Reopen the room",
 
   revealNow: "Reveal now",

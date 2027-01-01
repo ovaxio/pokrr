@@ -2,13 +2,13 @@ import type { Dict } from "./types";
 
 export const fr: Dict = {
   tagline: "Planning poker en ligne, gratuit et sans inscription. Estimez vos stories en équipe, sans pub.",
-  trustLine: "Sans inscription · Aucune donnée stockée · RGPD-friendly",
+  trustLine: "Sans inscription · Aucune donnée personnelle stockée · RGPD-friendly",
   createRoom: "Créer une salle",
   or: "ou",
   joinRoomLabel: "Rejoindre une salle",
   joinRoomPlaceholder: "Code de la salle",
   joinRoomSubmit: "Rejoindre",
-  pageFooter: "Aucune donnée stockée côté serveur. Une salle est effacée quelques minutes après le départ du dernier participant.",
+  pageFooter: "Aucune donnée personnelle stockée côté serveur. Une salle est effacée quelques minutes après le départ du dernier participant.",
 
   howToTitle: "Comment organiser un planning poker en ligne",
   featuresTitle: "Pourquoi pokrr ?",
@@ -56,7 +56,7 @@ export const fr: Dict = {
     },
     {
       title: "RGPD-friendly",
-      desc: "Aucune donnée stockée côté serveur. Une salle est effacée quelques minutes après le départ du dernier participant.",
+      desc: "Aucune donnée personnelle stockée côté serveur. Une salle est effacée quelques minutes après le départ du dernier participant.",
     },
   ],
 
@@ -102,7 +102,7 @@ export const fr: Dict = {
   kicked: "Vous avez été retiré de la salle.",
   sessionExpiredTitle: "Session expirée",
   sessionExpiredBody:
-    "Aucune action dans cette salle depuis 2 h : elle a été fermée et son contenu effacé. Le même lien ouvre une nouvelle salle vide.",
+    "Aucune action dans cette salle depuis 2 h : elle a été fermée et son contenu effacé. Vous pouvez la rouvrir, vide, avec le même lien.",
   sessionExpiredCta: "Rouvrir la salle",
 
   revealNow: "Révéler maintenant",

@@ -48,6 +48,7 @@ Prérequis : `npm run dev` doit tourner dans un autre terminal (port 3000 + 1999
 npm run smoke           # 23 assertions backend (happy path)
 npm run smoke:election  # 7 assertions élection admin auto (POKRR_ADMIN_GRACE_MS=2000)
 npm run smoke:security  # sécurité (CSWSH et origines, XSS, admin usurp, voterId, JSON, `?_pk=`, multi-join, deck, taille et débit des trames, HTTP sur /parties/)
+npm run smoke:eviction  # expiration après éviction (autonome, démarre son propre wrangler dev)
 npm run smoke:idle      # coupure d'inactivité et fermeture sans join (POKRR_IDLE_TIMEOUT_MS=8000, POKRR_JOIN_TIMEOUT_MS=5000, local uniquement)
 npm run test:e2e        # 1 test Playwright (3 voters, happy path complet)
 ```

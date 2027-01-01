@@ -115,6 +115,9 @@ export const LIMITS = {
 // Le client ne se reconnecte pas sur ce code (src/lib/usePokrrRoom.ts).
 export const ROOM_EXPIRED_CLOSE_CODE = 4001;
 
+// Paramètre d'URL envoyé une seule fois, sur clic « Rouvrir la salle » : jamais par une reconnexion automatique.
+export const REOPEN_QUERY_PARAM = "reopen";
+
 // Connexion restée sans `join` trop longtemps. Le client se reconnecte sur ce code
 // s'il est visible, pas quand l'onglet est caché (src/lib/reconnectPolicy.ts).
 export const JOIN_TIMEOUT_CLOSE_CODE = 4002;

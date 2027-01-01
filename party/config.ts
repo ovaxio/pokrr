@@ -7,6 +7,10 @@ export const DEFAULT_ADMIN_GRACE_MS = 60 * 1000;
 // Si cette valeur change, mettre à jour la copy « 2 h » (src/i18n/fr.ts, en.ts, landing remote).
 export const DEFAULT_IDLE_TIMEOUT_MS = 2 * 60 * 60 * 1000;
 
+// Conservation de la date de dernière action, seule donnée écrite par une salle. Passé ce délai, le code
+// de salle redevient neuf. Doit rester supérieure à la coupure d'inactivité.
+export const LAST_ACTION_RETENTION_MS = 24 * 60 * 60 * 1000;
+
 // Une connexion qui n'a pas fait `join` dans ce délai est fermée (le client se reconnecte).
 export const DEFAULT_JOIN_TIMEOUT_MS = 5 * 60 * 1000;
 
