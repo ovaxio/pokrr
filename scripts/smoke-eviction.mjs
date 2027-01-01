@@ -100,7 +100,8 @@ try {
   join(first);
   const t0 = Date.now();
   await waitFor(joined(first), 5000, "premier join");
-  await sleep(500); // laisse l'écriture de la date atteindre le disque
+  // Durée fixe faute de condition observable : le client ne voit pas l'écriture de la date, faite après la réponse.
+  await sleep(2000);
   first.close();
   await stopServer();
 

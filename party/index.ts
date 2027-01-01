@@ -333,10 +333,11 @@ export class PokrrRoom extends Server<Env> {
     if (at === null) return;
     this.ctx.waitUntil(
       (async () => {
-        await this.ctx.storage.put(LAST_ACTION_KEY, at);
+        // L'alarme d'abord : si elle échoue, aucune date ne reste stockée sans nettoyage prévu.
         if ((await this.ctx.storage.getAlarm()) === null) {
           await this.ctx.storage.setAlarm(at + LAST_ACTION_RETENTION_MS);
         }
+        await this.ctx.storage.put(LAST_ACTION_KEY, at);
       })().catch((e: unknown) => {
         log("last_action_save_failed", { room: this.name, error: e instanceof Error ? e.message : String(e) });
       }),

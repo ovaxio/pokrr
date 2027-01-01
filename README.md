@@ -13,7 +13,7 @@ Create a room in one click, share the link or QR code, and estimate user stories
 - Story timer, several admins per room, admin transfer, spectator mode
 - Share by link or QR code, copy results as Markdown
 - Keyboard shortcuts, light and dark themes, English and French
-- No personal data stored server-side: rooms live in memory only
+- No personal data stored server-side: votes, names and stories live in memory only
 
 ---
 
@@ -25,7 +25,7 @@ Planning poker minimaliste : gratuit, sans pub, sans inscription. Stack Next.js 
 
 - **Front** : Next.js 16 App Router, Tailwind v4, React 19. Déployé sur Vercel Hobby.
 - **Backend temps réel** : PartyServer (= Cloudflare Workers + Durable Objects, un DO par roomId), déployé avec `wrangler` sur ton compte Cloudflare. La plateforme PartyKit hébergée a fermé le 23/10/2026.
-- **State** : in-memory dans le DO PartyServer (pas de DB, pas de `room.storage`). Une room vit tant qu'une connexion WebSocket est ouverte, et se ferme après 2 h sans aucune action (code WebSocket 4001, le client ne se reconnecte pas), puis Cloudflare évince le DO 1 à 3 min après la dernière déconnexion et l'état est perdu → coût ressources ≈ 0. Un `npm run party:deploy` redémarre les DO et vide toutes les rooms en cours : éviter de déployer pendant une session.
+- **State** : état de jeu in-memory dans le DO PartyServer (pas de DB). Seule la date de dernière action est écrite dans le stockage du DO, relue après éviction et effacée 24 h après : une salle expirée ne se rouvre que sur clic. Une room vit tant qu'une connexion WebSocket est ouverte, et se ferme après 2 h sans aucune action (code WebSocket 4001, le client ne se reconnecte pas), puis Cloudflare évince le DO 1 à 3 min après la dernière déconnexion et l'état est perdu → coût ressources ≈ 0. Un `npm run party:deploy` redémarre les DO et vide toutes les rooms en cours : éviter de déployer pendant une session.
 
 ## Lancer en local
 
