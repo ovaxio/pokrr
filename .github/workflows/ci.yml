@@ -95,6 +95,10 @@ jobs:
       - name: Smoke - idle expiry
         run: npm run smoke:idle
 
+      # Démarre et redémarre son propre wrangler dev (port 1997).
+      - name: Smoke - expiry after eviction
+        run: npm run smoke:eviction
+
       - name: Dump wrangler dev logs on failure
         if: failure()
         run: tail -100 /tmp/wrangler-dev.log || true

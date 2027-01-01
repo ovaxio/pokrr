@@ -24,7 +24,7 @@ reviews:
   path_instructions:
     - path: "party/**"
       instructions: |
-        Worker Cloudflare en production, état des salles en mémoire uniquement.
+        Worker Cloudflare en production, état de jeu en mémoire uniquement (seule la date de dernière action est persistée).
         Vérifie en priorité : votes jamais envoyés aux autres clients avant la révélation,
         contrôle d'origine et rate limit, minuteries annulées à la fermeture (sinon elles retiennent
         le Durable Object et consomment le quota gratuit), compatibilité avec un client déjà ouvert.

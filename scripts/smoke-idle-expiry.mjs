@@ -50,6 +50,10 @@ const send = (ws, msg) => ws.send(JSON.stringify(msg));
 const sendIfOpen = (ws, data) => {
   if (ws.readyState === WebSocket.OPEN) ws.send(typeof data === "string" ? data : JSON.stringify(data));
 };
+const waitFor = async (condition, ms = 2000) => {
+  const end = Date.now() + ms;
+  while (!condition() && Date.now() < end) await sleep(50);
+};
 const within = (value, expected, before, after) => value >= expected - before && value <= expected + after;
 
 function expect(condition, label) {
@@ -91,9 +95,12 @@ expect(
   "pas de coupure prématurée",
 );
 
-console.log("\n→ Nouvelle connexion au même code : salle neuve");
-const carol = await connect("carol", urlFor(ROOM_ID));
-await sleep(300);
+console.log("\n→ Nouvelle connexion au même code : refusée, puis salle neuve après réouverture explicite");
+const ghost = await connect("ghost", urlFor(ROOM_ID));
+await waitFor(() => ghost.closeCode !== undefined);
+expect(ghost.closeCode === EXPIRED_CODE && !ghost.firstState, `sans réouverture : ${EXPIRED_CODE}, aucun état envoyé`);
+const carol = await connect("carol", `${urlFor(ROOM_ID)}?reopen=1`);
+await waitFor(() => carol.firstState);
 expect(carol.firstState?.players.length === 0, "salle vide (aucun joueur)");
 expect(carol.firstState?.story === "", "story vide");
 await sleep(300);
@@ -136,6 +143,15 @@ probe.close();
 await sleep(200);
 expect(probe.closeCode !== EXPIRED_CODE && probe.closeCode !== JOIN_CODE, "la sonde n'est jamais fermée en 4001 ni 4002");
 
+console.log("\n→ Salle de la sonde : réservée, personne ne peut y rejoindre");
+{
+  const intruder = await connect("intruder", urlFor("__probe__"));
+  send(intruder, { type: "join", voterId: "voter-intruder", name: "Intrus" });
+  await waitFor(() => intruder.lastError);
+  expect(intruder.lastError?.code === "forbidden" && intruder.lastState?.players.length === 0, "join refusé dans __probe__");
+  intruder.close();
+}
+
 console.log("\n→ Phase D : reconnexion après 4002, l'échéance de la salle ne recule pas");
 {
   const room = `smoke-idle-d-${Date.now()}`;
@@ -176,6 +192,26 @@ console.log("\n→ Phase E : un `join` de reconnexion ne repousse pas l'échéan
     alice2.closedAt !== undefined && within(alice2.closedAt - tE, IDLE, 500, 1500),
     "la salle expire à IDLE après le premier join, pas après le join de reconnexion",
   );
+}
+
+// Le cas avec éviction du Durable Object est couvert par smoke-eviction.mjs.
+console.log("\n→ Phase G : une salle vide depuis plus de IDLE reste expirée");
+{
+  const room = `smoke-idle-g-${Date.now()}`;
+  const alice = await connect("alice-g", urlFor(room));
+  send(alice, { type: "join", voterId: "voter-alice-g", name: "Alice" });
+  await waitFor(() => alice.lastState?.players.length === 1);
+  alice.close();
+  await sleep(IDLE + 1000);
+  const back = await connect("alice2-g", urlFor(room));
+  sendIfOpen(back, { type: "join", voterId: "voter-alice-g", name: "Alice" });
+  await waitFor(() => back.closeCode !== undefined);
+  expect(back.closeCode === EXPIRED_CODE, `le retour automatique est refusé en ${EXPIRED_CODE}`);
+  const reopened = await connect("alice3-g", `${urlFor(room)}?reopen=1`);
+  send(reopened, { type: "join", voterId: "voter-alice-g", name: "Alice" });
+  await waitFor(() => reopened.lastState?.players.length === 1);
+  expect(reopened.closeCode === undefined && reopened.lastState?.players.length === 1, "la réouverture explicite accepte le joueur");
+  reopened.close();
 }
 
 console.log("\n→ Phase F : priorité admin d'une connexion sans join");

@@ -101,7 +101,7 @@ const content = {
       },
       {
         q: "pokrr peut-il tracker la vélocité ?",
-        a: "Non. pokrr est un outil de session : une salle disparaît quelques minutes après le départ du dernier participant et aucune donnée n'est conservée. Le suivi de la vélocité se fait dans votre outil de gestion de projet (Jira, Linear, Notion).",
+        a: "Non. pokrr est un outil de session : une salle disparaît quelques minutes après le départ du dernier participant et aucun vote n'est conservé. Le suivi de la vélocité se fait dans votre outil de gestion de projet (Jira, Linear, Notion).",
       },
       {
         q: "Est-ce que pokrr s'intègre à Jira ?",
@@ -199,7 +199,7 @@ const content = {
       },
       {
         q: "Can pokrr track velocity?",
-        a: "No. pokrr is a session tool: a room disappears a few minutes after the last participant leaves and no data is retained. Sprint-by-sprint velocity tracking belongs in your project management tool (Jira, Linear, Notion).",
+        a: "No. pokrr is a session tool: a room disappears a few minutes after the last participant leaves and no votes are retained. Sprint-by-sprint velocity tracking belongs in your project management tool (Jira, Linear, Notion).",
       },
       {
         q: "Does pokrr integrate with Jira?",
@@ -325,8 +325,8 @@ export default async function ScrumPage({ params }: Props) {
               </Link>
               <p className="text-xs text-faint">
                 {locale === "fr"
-                  ? "Sans inscription · Aucune donnée stockée · RGPD-friendly"
-                  : "No signup · No data stored · GDPR-friendly"}
+                  ? "Sans inscription · Aucune donnée personnelle stockée · RGPD-friendly"
+                  : "No signup · No personal data stored · GDPR-friendly"}
               </p>
             </div>
           </section>

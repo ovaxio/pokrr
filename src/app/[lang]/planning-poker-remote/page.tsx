@@ -47,8 +47,8 @@ const content = {
         desc: "L'animateur peut changer en cours de session. Utile quand l'équipe est distribuée sur plusieurs fuseaux horaires ou quand le Scrum Master doit passer la main.",
       },
       {
-        title: "Aucune donnée stockée",
-        desc: "Une salle est effacée quelques minutes après le départ du dernier participant. Aucun compte, aucun email, aucune donnée côté serveur. RGPD-friendly par conception.",
+        title: "Aucune donnée personnelle stockée",
+        desc: "Une salle est effacée quelques minutes après le départ du dernier participant. Aucun compte, aucun email, aucune donnée personnelle côté serveur. RGPD-friendly par conception.",
       },
     ],
     howToTitle: "Comment lancer une session de planning poker en remote",
@@ -127,8 +127,8 @@ const content = {
         desc: "The facilitator role can change mid-session. Useful when the team spans time zones or when the Scrum Master needs to hand off.",
       },
       {
-        title: "No data stored",
-        desc: "A room is deleted a few minutes after the last participant leaves. No account, no email, no server-side data. GDPR-compliant by design.",
+        title: "No personal data stored",
+        desc: "A room is deleted a few minutes after the last participant leaves. No account, no email, no personal data server-side. GDPR-compliant by design.",
       },
     ],
     howToTitle: "How to run a planning poker session with a remote team",
@@ -304,8 +304,8 @@ export default async function RemotePage({ params }: Props) {
               </Link>
               <p className="text-xs text-faint">
                 {locale === "fr"
-                  ? "Sans inscription · Aucune donnée stockée · RGPD-friendly"
-                  : "No signup · No data stored · GDPR-friendly"}
+                  ? "Sans inscription · Aucune donnée personnelle stockée · RGPD-friendly"
+                  : "No signup · No personal data stored · GDPR-friendly"}
               </p>
             </div>
           </section>

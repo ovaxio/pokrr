@@ -3,6 +3,7 @@
 import PartySocket from "partysocket";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
+  REOPEN_QUERY_PARAM,
   ROOM_EXPIRED_CLOSE_CODE,
   type Card,
   type ClientMessage,
@@ -24,6 +25,7 @@ type UseRoom = {
   mySelectedVote: Card | null;
   dismissError: () => void;
   send: (msg: ClientMessage) => void;
+  reopen: () => void;
   // Abonnement aux tirs de réaction (événements éphémères, hors state React).
   subscribeProjectiles: (listener: (shot: ProjectileThrownMessage) => void) => () => void;
 };
@@ -38,6 +40,7 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
   // Refs pour accéder aux valeurs courantes dans les callbacks sans les mettre en deps.
   const nameRef = useRef(name);
   const asViewerRef = useRef(asViewer);
+  const reopenRef = useRef(false);
   // Évite le double-envoi de join sur la même connexion.
   const joinSentRef = useRef(false);
   // Connexion fermée alors que l'onglet était caché : reconnexion différée au retour au premier plan.
@@ -60,6 +63,12 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
     const socket = new PartySocket({
       host,
       room: roomId,
+      // Réévalué à chaque connexion : la demande de réouverture ne part qu'une fois.
+      query: () => {
+        const reopen = reopenRef.current;
+        reopenRef.current = false;
+        return reopen ? { [REOPEN_QUERY_PARAM]: "1" } : {};
+      },
       shouldReconnectOnClose: (e) => shouldAutoReconnect(e.code, document.visibilityState),
     });
     socketRef.current = socket;
@@ -172,6 +181,16 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
     socket.send(JSON.stringify(msg));
   };
 
+  // Rouvre une salle expirée : uniquement sur clic, c'est ce qui distingue une personne d'un onglet oublié.
+  const reopen = () => {
+    reopenRef.current = true;
+    setState(null);
+    setMySelectedVote(null);
+    setStatus("connecting");
+    joinSentRef.current = false;
+    socketRef.current?.reconnect();
+  };
+
   const subscribeProjectiles = useCallback(
     (listener: (shot: ProjectileThrownMessage) => void) => {
       const listeners = listenersRef.current;
@@ -186,5 +205,5 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
   const dismissError = () => setErrorMsg(null);
   const me = state?.players.find((p) => p.voterId === voterId) ?? null;
 
-  return { state, status, errorMsg, voterId, me, mySelectedVote, dismissError, send, subscribeProjectiles };
+  return { state, status, errorMsg, voterId, me, mySelectedVote, dismissError, send, reopen, subscribeProjectiles };
 }

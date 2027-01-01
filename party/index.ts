@@ -1,10 +1,12 @@
-import { routePartykitRequest, Server, type Connection, type WSMessage } from "partyserver";
-import { JOIN_TIMEOUT_CLOSE_CODE, ROOM_EXPIRED_CLOSE_CODE, type ClientMessage, type ErrorCode, type ServerMessage } from "./types";
-import { DEFAULT_ADMIN_GRACE_MS, DEFAULT_IDLE_TIMEOUT_MS, DEFAULT_JOIN_TIMEOUT_MS, readPositiveMs } from "./config";
+import { routePartykitRequest, Server, type Connection, type ConnectionContext, type WSMessage } from "partyserver";
+import { JOIN_TIMEOUT_CLOSE_CODE, REOPEN_QUERY_PARAM, ROOM_EXPIRED_CLOSE_CODE, type ClientMessage, type ErrorCode, type ServerMessage } from "./types";
+import { DEFAULT_ADMIN_GRACE_MS, DEFAULT_IDLE_TIMEOUT_MS, DEFAULT_JOIN_TIMEOUT_MS, LAST_ACTION_RETENTION_MS, readPositiveMs } from "./config";
 import { GameRoom } from "./domain/GameRoom";
+import { RoomLifetime } from "./domain/RoomLifetime";
 import { GameError } from "./domain/GameError";
 import { parseClientFrame, sanitizeName, sanitizeStory, sanitizeVoterId } from "./sanitize";
 import { isOriginAllowed, isRateLimited, clientIp, newFrameBudget, spendFrame, type FrameBudget } from "./security";
+import { retryOnce } from "./retryOnce";
 import { log, truncId } from "./log";
 
 type ConnState = { voterId: string | null };
@@ -13,6 +15,11 @@ type ConnGuard = { budget: FrameBudget; joinTimer: ReturnType<typeof setTimeout>
 // Codes WebSocket standards (policy violation, message too big), pas des codes applicatifs comme 4001/4002 de types.ts.
 const RATE_LIMIT_CLOSE_CODE = 1008;
 const FRAME_TOO_BIG_CLOSE_CODE = 1009;
+const SAVE_RETRY_DELAY_MS = 1000;
+const LAST_ACTION_KEY = "lastActionAt";
+// Salle de la sonde de surveillance, qui n'envoie jamais de `join`. La garde de déploiement l'ignore :
+// personne ne doit pouvoir y jouer.
+const PROBE_ROOM = "__probe__";
 
 export class PokrrRoom extends Server<Env> {
   static readonly options = { hibernate: false };
@@ -22,10 +29,41 @@ export class PokrrRoom extends Server<Env> {
   private idleTimer: ReturnType<typeof setTimeout> | null = null;
   private guards = new Map<string, ConnGuard>();
   // Échéance de la coupure d'inactivité : une reconnexion ne la repousse pas.
-  private lastActionAt = Date.now();
+  private idleMs = readPositiveMs(this.env, "POKRR_IDLE_TIMEOUT_MS", DEFAULT_IDLE_TIMEOUT_MS);
+  private lifetime = new RoomLifetime(this.idleMs, Date.now());
 
-  onConnect(conn: Connection<ConnState>): void {
+  async onStart(): Promise<void> {
+    const saved = await this.ctx.storage.get<number>(LAST_ACTION_KEY);
+    if (saved !== undefined) this.lifetime.restore(saved);
+  }
+
+  // Efface la trace d'une salle inutilisée depuis LAST_ACTION_RETENTION_MS.
+  async onAlarm(): Promise<void> {
+    const now = Date.now();
+    const left = this.lifetime.retentionLeft(now, LAST_ACTION_RETENTION_MS);
+    if (left > 0) {
+      await this.ctx.storage.setAlarm(now + left);
+      return;
+    }
+    await this.ctx.storage.deleteAll();
+    this.lifetime.reset(now);
+  }
+
+  onConnect(conn: Connection<ConnState>, ctx: ConnectionContext): void {
     conn.setState({ voterId: null });
+    const now = Date.now();
+    if (this.lifetime.isExpired(now)) {
+      if (!new URL(ctx.request.url).searchParams.has(REOPEN_QUERY_PARAM)) {
+        log("room_expired_refused", { room: this.name });
+        conn.close(ROOM_EXPIRED_CLOSE_CODE, "room_expired");
+        return;
+      }
+      log("room_reopened", { room: this.name });
+      this.cancelElection();
+      this.game = new GameRoom();
+      this.lifetime.reset(now);
+      this.saveLastAction();
+    }
     this.game.trackConnection(conn.id);
     // Armer sans repousser : une simple connexion ne compte pas comme une action.
     if (!this.idleTimer) this.armIdleTimer();
@@ -63,14 +101,14 @@ export class PokrrRoom extends Server<Env> {
     try {
       // Tir éphémère : hors dispatch, ne diffuse jamais de room_state.
       if (msg.type === "shoot_projectile") {
-        if (this.handleShot(msg, voterId)) this.touchActivity();
+        if (this.handleShot(msg, voterId)) this.touchActivity(false);
         return;
       }
       const isRejoin = this.dispatch(msg, sender, voterId);
       // Seule une action acceptée d'un joueur joint repousse la coupure d'inactivité.
       // Le `join` automatique d'une reconnexion ne compte pas : sinon un onglet oublié,
       // qui se reconnecte à chaque coupure réseau, garde la salle active indéfiniment.
-      if (sender.state?.voterId && !isRejoin) this.touchActivity();
+      if (sender.state?.voterId && !isRejoin) this.touchActivity(msg.type === "join");
       this.broadcastWithAutoReveal(msg.type);
     } catch (e) {
       if (e instanceof GameError) {
@@ -124,6 +162,7 @@ export class PokrrRoom extends Server<Env> {
   private dispatch(msg: ClientMessage, conn: Connection<ConnState>, voterId: string | null): boolean {
     switch (msg.type) {
       case "join": {
+        if (this.name === PROBE_ROOM) throw new GameError("forbidden", "Salle réservée à la surveillance");
         const cleanId = this.valid(sanitizeVoterId(msg.voterId), "voterId invalide");
         const cleanName = this.valid(sanitizeName(msg.name), "Pseudo invalide (1-24 caractères)");
         if (voterId && voterId !== cleanId) {
@@ -154,7 +193,7 @@ export class PokrrRoom extends Server<Env> {
       }
       case "vote": {
         this.game.vote(this.joined(voterId), msg.value);
-        log("vote_cast", { room: this.name, voter: truncId(voterId), value: msg.value });
+        log("vote_cast", { room: this.name, voter: truncId(voterId) });
         break;
       }
       case "unvote": {
@@ -274,16 +313,37 @@ export class PokrrRoom extends Server<Env> {
     }, graceMs);
   }
 
-  private armIdleTimer(): void {
-    if (this.idleTimer) clearTimeout(this.idleTimer);
-    const idleMs = readPositiveMs(this.env, "POKRR_IDLE_TIMEOUT_MS", DEFAULT_IDLE_TIMEOUT_MS);
-    const delay = Math.max(0, this.lastActionAt + idleMs - Date.now());
-    this.idleTimer = setTimeout(() => this.expireRoom(idleMs), delay);
+  private cancelElection(): void {
+    if (this.electionTimer) clearTimeout(this.electionTimer);
+    this.electionTimer = null;
   }
 
-  private touchActivity(): void {
-    this.lastActionAt = Date.now();
+  private armIdleTimer(): void {
+    if (this.idleTimer) clearTimeout(this.idleTimer);
+    const delay = Math.max(0, this.lifetime.deadline() - Date.now());
+    this.idleTimer = setTimeout(() => this.expireRoom(), delay);
+  }
+
+  private touchActivity(isJoin: boolean): void {
+    if (!this.lifetime.recordAction(Date.now(), isJoin)) return;
     this.armIdleTimer();
+    this.saveLastAction();
+  }
+
+  private saveLastAction(): void {
+    const at = this.lifetime.takeUnsaved();
+    if (at === null) return;
+    this.ctx.waitUntil(
+      retryOnce(async () => {
+        // L'alarme d'abord : si elle échoue, aucune date ne reste stockée sans nettoyage prévu.
+        if ((await this.ctx.storage.getAlarm()) === null) {
+          await this.ctx.storage.setAlarm(at + LAST_ACTION_RETENTION_MS);
+        }
+        await this.ctx.storage.put(LAST_ACTION_KEY, at);
+      }, SAVE_RETRY_DELAY_MS).catch((e: unknown) => {
+        log("last_action_save_failed", { room: this.name, error: e instanceof Error ? e.message : String(e) });
+      }),
+    );
   }
 
   // Une minuterie par connexion retiendrait le DO en mémoire après la fermeture : toujours l'annuler.
@@ -311,18 +371,15 @@ export class PokrrRoom extends Server<Env> {
     this.idleTimer = null;
   }
 
-  private expireRoom(idleMs: number): void {
+  private expireRoom(): void {
     this.idleTimer = null;
-    if (this.electionTimer) {
-      clearTimeout(this.electionTimer);
-      this.electionTimer = null;
-    }
+    this.cancelElection();
     const conns = Array.from(this.getConnections<ConnState>());
-    log("room_expired", { room: this.name, conns: conns.length, idle_ms: idleMs });
+    log("room_expired", { room: this.name, conns: conns.length, idle_ms: this.idleMs });
     // Remise à zéro avant les close() : les onClose qui suivent ne voient plus
     // ni joueur ni admin, donc pas d'élection ni de broadcast d'ancien état.
     this.game = new GameRoom();
-    this.lastActionAt = Date.now();
+    this.lifetime.expire(Date.now());
     for (const conn of conns) {
       try {
         conn.setState({ voterId: null });

@@ -314,7 +314,7 @@ export default function RoomClient({ roomId }: { roomId: string }) {
             <button
               type="button"
               autoFocus
-              onClick={() => window.location.reload()}
+              onClick={room.reopen}
               className="rounded-lg bg-indigo-600 px-5 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-indigo-500"
             >
               {d.sessionExpiredCta}
