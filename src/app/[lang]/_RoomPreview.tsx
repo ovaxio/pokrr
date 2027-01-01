@@ -1,6 +1,5 @@
 // Illustration statique de la room en état post-révélation — section de preuve produit sur la landing.
 // Utilise la classe `dark` forcée pour afficher les tokens dark indépendamment du thème système.
-import type { CSSProperties } from "react";
 
 const PLAYERS: { name: string; vote: string; isAdmin?: boolean }[] = [
   { name: "Alice", vote: "5", isAdmin: true },
@@ -14,12 +13,10 @@ const DECK = ["0", "1", "2", "3", "5", "8", "13", "21", "34", "55", "89", "∞",
 const SELECTED = "8";
 
 const DISTRIBUTION = [
-  { card: "3", count: 1 },
-  { card: "5", count: 1 },
-  { card: "8", count: 3 },
+  { card: "3", count: 1, bar: "w-1/3 [--delay:200ms]" },
+  { card: "5", count: 1, bar: "w-1/3 [--delay:310ms]" },
+  { card: "8", count: 3, bar: "w-full [--delay:420ms]" },
 ] as const;
-
-const MAX_COUNT = 3;
 
 export default function RoomPreview({ locale }: { locale: string }) {
   const isFr = locale === "fr";
@@ -32,8 +29,7 @@ export default function RoomPreview({ locale }: { locale: string }) {
       <div className="mx-auto max-w-3xl space-y-4">
         {/* Illustration — aria-hidden car contenu décoratif */}
         <div
-          className="anim-fade-up dark [zoom:0.85] overflow-hidden rounded-xl ring-1 ring-white/8 sm:[zoom:0.72]"
-          style={{ '--delay': '80ms', '--dur': '520ms' } as CSSProperties}
+          className="anim-fade-up dark [zoom:0.85] overflow-hidden rounded-xl ring-1 ring-white/8 sm:[zoom:0.72] [--delay:80ms] [--dur:520ms]"
           aria-hidden="true"
         >
           {/* Browser chrome bar */}
@@ -138,17 +134,11 @@ export default function RoomPreview({ locale }: { locale: string }) {
                   Distribution
                 </p>
                 <div className="space-y-1.5">
-                  {DISTRIBUTION.map(({ card, count }, idx) => (
+                  {DISTRIBUTION.map(({ card, count, bar }) => (
                     <div key={card} className="flex items-center gap-3">
                       <span className="w-10 text-center font-mono text-sm text-fg">{card}</span>
                       <div className="flex-1">
-                        <div
-                          className="anim-grow-x h-5 rounded bg-indigo-600/80"
-                          style={{
-                            width: `${(count / MAX_COUNT) * 100}%`,
-                            '--delay': `${200 + idx * 110}ms`,
-                          } as CSSProperties}
-                        />
+                        <div className={`anim-grow-x h-5 rounded bg-indigo-600/80 ${bar}`} />
                       </div>
                       <span className="w-14 text-right text-xs text-muted">
                         {count} {count > 1 ? "votes" : "vote"}

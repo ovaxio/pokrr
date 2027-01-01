@@ -1,6 +1,5 @@
 "use client";
 
-import type { CSSProperties } from "react";
 import { getDeck, type Card, type Phase } from "../../../../party/types";
 import { useDict } from "@/i18n/DictContext";
 
@@ -38,9 +37,9 @@ export default function CardDeck({
       <div
         role="radiogroup"
         aria-label={`Deck ${deck.label}`}
-        className="grid grid-cols-4 gap-2 sm:grid-cols-7"
+        className="stagger grid grid-cols-4 gap-2 sm:grid-cols-7 [--dur:260ms] [--stagger:18ms]"
       >
-        {deck.cards.map((card, i) => {
+        {deck.cards.map((card) => {
           const isSelected = selected === card;
           return (
             <button
@@ -51,7 +50,6 @@ export default function CardDeck({
               aria-label={`Vote ${card}`}
               disabled={disabled}
               onClick={() => onSelectAction(card)}
-              style={{ '--delay': `${i * 18}ms`, '--dur': '260ms' } as CSSProperties}
               className={
                 "anim-fade-up flex h-16 items-center justify-center rounded-lg border text-xl font-semibold transition active:scale-95 " +
                 (isSelected

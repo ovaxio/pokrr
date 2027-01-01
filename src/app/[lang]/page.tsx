@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import JoinRoomForm from "../_JoinRoomForm";
@@ -113,9 +112,9 @@ export default async function LangHome({ params }: { params: Promise<Record<stri
           </div>
           <header className="space-y-3">
             <p className="anim-fade-up text-5xl font-bold tracking-tight text-balance sm:text-6xl">pokrr</p>
-            <h1 className="anim-fade-up text-fg-soft text-pretty" style={{ '--delay': '80ms' } as CSSProperties}>{d.tagline}</h1>
+            <h1 className="anim-fade-up text-fg-soft text-pretty [--delay:80ms]">{d.tagline}</h1>
           </header>
-          <section className="anim-fade-up space-y-6" style={{ '--delay': '160ms' } as CSSProperties}>
+          <section className="anim-fade-up space-y-6 [--delay:160ms]">
             <NewRoomButton />
             <div className="flex items-center gap-3 text-xs uppercase tracking-wider text-muted">
               <span className="h-px flex-1 bg-token" />
@@ -127,7 +126,7 @@ export default async function LangHome({ params }: { params: Promise<Record<stri
               {d.trustLine}
             </p>
           </section>
-          <footer className="anim-fade-up space-y-2 text-xs text-muted" style={{ '--delay': '240ms' } as CSSProperties}>
+          <footer className="anim-fade-up space-y-2 text-xs text-muted [--delay:240ms]">
             <p>{d.pageFooter}</p>
             <p>
               <Link href={`/${locale}/changelog`} className="underline underline-offset-2 hover:text-fg">{d.changelogTitle}</Link>
@@ -141,9 +140,9 @@ export default async function LangHome({ params }: { params: Promise<Record<stri
       <section id="comment" aria-label={d.howToTitle} className="border-t border-token bg-surface px-6 py-24">
         <div className="mx-auto max-w-xl space-y-12">
           <h2 className="anim-fade-up text-2xl font-bold tracking-tight text-balance">{d.howToTitle}</h2>
-          <ol className="space-y-12">
+          <ol className="stagger space-y-12 [--stagger:90ms]">
             {d.howToSteps.map((step, i) => (
-              <li key={step.title} className="anim-fade-up flex gap-6" style={{ '--delay': `${i * 90}ms` } as CSSProperties}>
+              <li key={step.title} className="anim-fade-up flex gap-6">
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent-soft text-sm font-bold text-accent">
                   {i + 1}
                 </span>
