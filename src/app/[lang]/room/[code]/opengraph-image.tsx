@@ -1,6 +1,5 @@
 import { ImageResponse } from "next/og";
 
-export const runtime = "edge";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -53,7 +52,7 @@ export default async function OpenGraphImage({
             style={{
               fontSize: 96, fontWeight: 800, letterSpacing: "0.12em", color: "#ededed",
               background: "#1f1f23", border: "2px solid #404040", borderRadius: 16,
-              padding: "20px 48px", display: "inline-flex", alignSelf: "flex-start",
+              padding: "20px 48px", display: "flex", alignSelf: "flex-start",
             }}
           >
             {code.toUpperCase()}

@@ -133,7 +133,7 @@ body {
 :root {
   --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  /* Overridden per-element via inline style */
+  /* Redéfinies par élément avec une classe ([--delay:80ms]) : la CSP bloque les attributs style du HTML serveur. */
   --dur: 440ms;
   --delay: 0ms;
 }
@@ -190,6 +190,23 @@ body {
   animation-delay: 750ms;
   animation-fill-mode: both;
 }
+
+/* Décale l'animation des enfants de --stagger chacun. 15 rangs : le plus grand deck. */
+.stagger > * { --delay: calc(var(--i, 0) * var(--stagger)); }
+.stagger > :nth-child(2) { --i: 1; }
+.stagger > :nth-child(3) { --i: 2; }
+.stagger > :nth-child(4) { --i: 3; }
+.stagger > :nth-child(5) { --i: 4; }
+.stagger > :nth-child(6) { --i: 5; }
+.stagger > :nth-child(7) { --i: 6; }
+.stagger > :nth-child(8) { --i: 7; }
+.stagger > :nth-child(9) { --i: 8; }
+.stagger > :nth-child(10) { --i: 9; }
+.stagger > :nth-child(11) { --i: 10; }
+.stagger > :nth-child(12) { --i: 11; }
+.stagger > :nth-child(13) { --i: 12; }
+.stagger > :nth-child(14) { --i: 13; }
+.stagger > :nth-child(15) { --i: 14; }
 
 @media (prefers-reduced-motion: reduce) {
   .anim-fade-up,

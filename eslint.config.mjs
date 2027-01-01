@@ -18,6 +18,26 @@ const eslintConfig = defineConfig([
     },
   },
   {
+    // La CSP bloque les attributs style du HTML serveur, et le défaut ne se voit pas en dev.
+    files: ["src/app/**/*.tsx"],
+    ignores: [
+      "src/app/**/opengraph-image.tsx",
+      // Montés après la connexion, jamais rendus par le serveur : React y pose les styles via CSSOM.
+      "src/app/room/**/_PlayerList.tsx",
+      "src/app/room/**/_ResultsPanel.tsx",
+      "src/app/room/**/_TimerDisplay.tsx",
+    ],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "JSXAttribute[name.name='style']",
+          message: "Attribut style bloqué par la CSP en production : utiliser une classe, par exemple [--delay:80ms].",
+        },
+      ],
+    },
+  },
+  {
     files: ["tests/**"],
     rules: {
       // Les tests d'origine WebSocket ont besoin d'URL en http.
