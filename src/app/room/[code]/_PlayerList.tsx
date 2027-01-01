@@ -75,6 +75,7 @@ export default function PlayerList({
   );
 }
 
+// eslint-disable-next-line sonarjs/cognitive-complexity -- dette connue (46), à découper lors d'une prochaine évolution
 function PlayerCard({
   player,
   phase,
