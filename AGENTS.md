@@ -17,7 +17,7 @@ Planning poker en ligne, gratuit, sans pub, sans inscription : https://pokrr.app
 ## À savoir avant toute modification
 
 - **Utilisateur réel en production** : l'équipe Boiron s'en sert pour ses refinements. Aucun changement visible (UX, textes, comportement d'une salle) sans accord explicite du mainteneur.
-- **Déployer le Worker vide toutes les salles en cours** (`npm run party:deploy` redémarre les Durable Objects). Ne jamais le lancer pendant une session Boiron. Un déploiement Vercel (front) ne touche pas aux salles.
+- **Déployer le Worker vide toutes les salles en cours** (`npm run party:deploy` redémarre les Durable Objects). Ne jamais le lancer pendant une session Boiron. `party:deploy` passe d'abord par `scripts/check-active-rooms.mjs`, qui liste les salles actives et demande confirmation : ne jamais le contourner (`POKRR_DEPLOY_FORCE=1`, `npx wrangler deploy` direct) sans accord du mainteneur. Un déploiement Vercel (front) ne touche pas aux salles.
 - **Promesses de la copy à respecter** : une salle vit tant qu'un onglet est connecté, se ferme après 2 h sans aucune action (code WebSocket 4001, sans reconnexion), puis disparaît 1 à 3 min après la dernière déconnexion. Ne jamais écrire « 4h », ne jamais promettre de vote asynchrone, aucune donnée côté serveur.
 - **Pas de commit ni de push** sans demande explicite. Branches créées depuis `main`, sans tracking vers `origin/main`. `main` est protégée : on passe par une PR, mergée à la main par le mainteneur.
 - **Pas de tiret cadratin** dans les textes rédigés (copy, docs, commentaires, messages de commit).
@@ -52,6 +52,7 @@ src/i18n/                    dictionnaires typés fr.ts / en.ts, DictContext
 src/content/blog/{fr,en}/    articles MDX
 src/lib/                     hook temps réel, stats, raccourcis, voterId, thème
 scripts/smoke-*.mjs          smokes WebSocket (room, security, admin-election, idle-expiry)
+scripts/check-active-rooms.mjs  garde de party:deploy (salles actives via l'API GraphQL Cloudflare)
 tests/unit/                  vitest (domain, lib, party)
 e2e/                         Playwright
 wrangler.jsonc               config du Worker (binding Main, migration v1 SQLite)
