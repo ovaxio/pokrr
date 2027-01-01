@@ -30,6 +30,14 @@ type UseRoom = {
   subscribeProjectiles: (listener: (shot: ProjectileThrownMessage) => void) => () => void;
 };
 
+// Champ omis tant que le serveur n'a pas confirmé de rôle : il applique alors son défaut
+// (spectateur pour le créateur d'une salle). Ensuite le rôle est renvoyé tel quel, sans quoi
+// un votant qui revient le premier dans une salle évincée redeviendrait spectateur.
+function joinMessage(voterId: string, name: string, asViewer: boolean, role: boolean | null): ClientMessage {
+  const known = role ?? (asViewer || undefined);
+  return { type: "join", voterId, name, ...(known === undefined ? {} : { asViewer: known }) };
+}
+
 export function usePokrrRoom(roomId: string, name: string | null, asViewer = false): UseRoom {
   const voterId = useMemo(() => (typeof window === "undefined" ? "" : getOrCreateVoterId()), []);
   const [state, setState] = useState<RoomState | null>(null);
@@ -40,6 +48,8 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
   // Refs pour accéder aux valeurs courantes dans les callbacks sans les mettre en deps.
   const nameRef = useRef(name);
   const asViewerRef = useRef(asViewer);
+  // Dernier rôle confirmé par le serveur (vrai : spectateur), null avant le premier join.
+  const roleRef = useRef<boolean | null>(null);
   const reopenRef = useRef(false);
   // Évite le double-envoi de join sur la même connexion.
   const joinSentRef = useRef(false);
@@ -73,19 +83,13 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
     });
     socketRef.current = socket;
     joinSentRef.current = false;
+    roleRef.current = null;
 
     const sendJoin = (n: string) => {
       if (joinSentRef.current) return;
       joinSentRef.current = true;
       setStatus("joining");
-      socket.send(
-        JSON.stringify({
-          type: "join",
-          voterId,
-          name: n,
-          ...(asViewerRef.current ? { asViewer: true } : {}),
-        } satisfies ClientMessage),
-      );
+      socket.send(JSON.stringify(joinMessage(voterId, n, asViewerRef.current, roleRef.current)));
     };
 
     const onOpen = () => {
@@ -106,6 +110,7 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
         const me = msg.players.find((p) => p.voterId === voterId);
         if (me) setStatus("joined");
         if (me) {
+          roleRef.current = me.isViewer;
           if (msg.phase === "voting" && !me.hasVoted) {
             setMySelectedVote(null);
           } else if (msg.phase === "revealed" && me.vote) {
@@ -163,14 +168,7 @@ export function usePokrrRoom(roomId: string, name: string | null, asViewer = fal
     if (!socket || socket.readyState !== WebSocket.OPEN) return;
     joinSentRef.current = true;
     setStatus("joining");
-    socket.send(
-      JSON.stringify({
-        type: "join",
-        voterId,
-        name,
-        ...(asViewer ? { asViewer: true } : {}),
-      } satisfies ClientMessage),
-    );
+    socket.send(JSON.stringify(joinMessage(voterId, name, asViewer, roleRef.current)));
   }, [name, asViewer, voterId]);
 
   const send = (msg: ClientMessage) => {
