@@ -45,6 +45,14 @@ describe("GameRoom — join", () => {
     expect(bob.isViewer).toBe(true);
   });
 
+  it("reconnecting player keeps the current role, whatever the join says", () => {
+    const room = new GameRoom();
+    join(room, "c1", "alice", "Alice", false);
+    join(room, "c2", "alice", "Alice");
+    join(room, "c3", "alice", "Alice", true);
+    expect(room.snapshot("test").players.map((p) => p.isViewer)).toEqual([false]);
+  });
+
   it("reconnecting player does not create a duplicate", () => {
     const room = new GameRoom();
     join(room, "c1", "alice", "Alice");

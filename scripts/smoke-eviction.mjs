@@ -89,7 +89,7 @@ function open(query) {
   });
 }
 
-const join = (ws) => ws.send(JSON.stringify({ type: "join", voterId: "voter-ghost", name: "Ghost" }));
+const join = (ws, role = {}) => ws.send(JSON.stringify({ type: "join", voterId: "voter-ghost", name: "Ghost", ...role }));
 const joined = (ws) => () => ws.lastState?.players.length === 1;
 const closed = (ws) => () => ws.closeCode !== undefined;
 
@@ -100,6 +100,7 @@ try {
   join(first);
   const t0 = Date.now();
   await waitFor(joined(first), 5000, "premier join");
+  expect(first.lastState.players[0].isViewer === true, "sans rôle précisé, le créateur arrive spectateur");
   // Durée fixe faute de condition observable : le client ne voit pas l'écriture de la date, faite après la réponse.
   await sleep(2000);
   first.close();
@@ -125,9 +126,10 @@ try {
   await waitFor(closed(late), 5000, "refus");
   expect(late.closeCode === EXPIRED_CODE && !late.firstState, "refusé, aucun état envoyé");
   const reopened = await connect("?reopen=1");
-  join(reopened);
+  join(reopened, { asViewer: false }); // rôle que le client renvoie pour un votant
   await waitFor(joined(reopened), 5000, "join après réouverture");
   expect(reopened.closeCode === undefined, "réouverture acceptée");
+  expect(reopened.lastState.players[0].isViewer === false, "un votant revenu le premier reste votant");
   reopened.close();
 } catch (e) {
   expect(false, e.message);
