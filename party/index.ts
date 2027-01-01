@@ -6,6 +6,7 @@ import { RoomLifetime } from "./domain/RoomLifetime";
 import { GameError } from "./domain/GameError";
 import { parseClientFrame, sanitizeName, sanitizeStory, sanitizeVoterId } from "./sanitize";
 import { isOriginAllowed, isRateLimited, clientIp, newFrameBudget, spendFrame, type FrameBudget } from "./security";
+import { retryOnce } from "./retryOnce";
 import { log, truncId } from "./log";
 
 type ConnState = { voterId: string | null };
@@ -14,6 +15,7 @@ type ConnGuard = { budget: FrameBudget; joinTimer: ReturnType<typeof setTimeout>
 // Codes WebSocket standards (policy violation, message too big), pas des codes applicatifs comme 4001/4002 de types.ts.
 const RATE_LIMIT_CLOSE_CODE = 1008;
 const FRAME_TOO_BIG_CLOSE_CODE = 1009;
+const SAVE_RETRY_DELAY_MS = 1000;
 const LAST_ACTION_KEY = "lastActionAt";
 // Salle de la sonde de surveillance, qui n'envoie jamais de `join`. La garde de déploiement l'ignore :
 // personne ne doit pouvoir y jouer.
@@ -332,13 +334,13 @@ export class PokrrRoom extends Server<Env> {
     const at = this.lifetime.takeUnsaved();
     if (at === null) return;
     this.ctx.waitUntil(
-      (async () => {
+      retryOnce(async () => {
         // L'alarme d'abord : si elle échoue, aucune date ne reste stockée sans nettoyage prévu.
         if ((await this.ctx.storage.getAlarm()) === null) {
           await this.ctx.storage.setAlarm(at + LAST_ACTION_RETENTION_MS);
         }
         await this.ctx.storage.put(LAST_ACTION_KEY, at);
-      })().catch((e: unknown) => {
+      }, SAVE_RETRY_DELAY_MS).catch((e: unknown) => {
         log("last_action_save_failed", { room: this.name, error: e instanceof Error ? e.message : String(e) });
       }),
     );
