@@ -62,10 +62,12 @@ Total : **smokes backend + tests unitaires + 1 E2E**. CI GitHub Actions (`.githu
 
 ```bash
 npx wrangler login         # OAuth Cloudflare via navigateur
-npm run party:deploy       # wrangler deploy, publie sur pokrr.<sous-domaine>.workers.dev
+npm run party:deploy       # garde des salles actives, puis wrangler deploy (pokrr.<sous-domaine>.workers.dev)
 ```
 
 Note l'URL renvoyée, c'est ton `NEXT_PUBLIC_PARTYKIT_HOST` pour Vercel.
+
+Déployer le Worker vide les salles en cours. `party:deploy` lance d'abord `scripts/check-active-rooms.mjs` : il liste les salles actives sur les 12 dernières minutes (API GraphQL Cloudflare) et demande confirmation s'il y en a, ou si la vérification est impossible ou trop ancienne (dernier passage de la sonde il y a plus de 5 min). Une salle ouverte dans les toutes dernières minutes peut ne pas apparaître. Sans terminal, il refuse. Prérequis : un token Cloudflare avec le droit « Account Analytics : Read », dans `~/.config/pokrr/cloudflare.env` (`CF_ANALYTICS_TOKEN=...`, mode 600). `POKRR_DEPLOY_FORCE=1 npm run party:deploy` saute la garde.
 
 ### 2. Front → Vercel
 
@@ -158,6 +160,7 @@ scripts/
   smoke-security.mjs    # Test sécurité
   smoke-admin-election.mjs # Test élection admin (7 assertions)
   smoke-idle-expiry.mjs # Test coupure d'inactivité
+  check-active-rooms.mjs # Garde de party:deploy (salles actives)
 tests/unit/             # vitest (domain, lib, party)
 e2e/                    # Playwright
 wrangler.jsonc          # Config du Worker (binding Main, migration SQLite v1)

@@ -11,7 +11,7 @@
     "build": "next build --webpack",
     "start": "next start",
     "lint": "eslint",
-    "party:deploy": "wrangler deploy",
+    "party:deploy": "node scripts/check-active-rooms.mjs && wrangler deploy",
     "party:types": "wrangler types party/worker-configuration.d.ts",
     "typecheck:party": "npm run party:types && tsc --noEmit -p party/tsconfig.json",
     "smoke": "node scripts/smoke-room.mjs",
