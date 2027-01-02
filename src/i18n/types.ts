@@ -155,6 +155,11 @@ export type Dict = {
   themeDark: string;
 
   // Blog
+  // Page 404
+  notFoundTitle: string;
+  notFoundText: string;
+  notFoundHome: string;
+
   // Section Guides de la home
   guidesTitle: string;
   guidesRemote: string;

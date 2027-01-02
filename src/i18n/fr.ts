@@ -203,6 +203,11 @@ export const fr: Dict = {
   themeLight: "clair",
   themeDark: "sombre",
 
+  // Page 404
+  notFoundTitle: "Page introuvable",
+  notFoundText: "Cette adresse ne correspond à aucune page. Le lien est peut-être incomplet ou périmé.",
+  notFoundHome: "Retour à l'accueil",
+
   // Section Guides de la home
   guidesTitle: "Guides",
   guidesRemote: "Planning poker en remote →",
