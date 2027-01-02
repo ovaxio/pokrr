@@ -203,6 +203,11 @@ export const en: Dict = {
   themeLight: "light",
   themeDark: "dark",
 
+  // Page 404
+  notFoundTitle: "Page not found",
+  notFoundText: "No page matches this address. The link may be incomplete or out of date.",
+  notFoundHome: "Back to home",
+
   // Section Guides de la home
   guidesTitle: "Guides",
   guidesRemote: "Remote planning poker →",

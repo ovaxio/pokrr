@@ -29,7 +29,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { lang, slug } = await params;
   const post = getPost(lang as Lang, slug);
-  if (!post) return {};
+  if (!post) notFound();
   return {
     title: post.title,
     description: post.description,
