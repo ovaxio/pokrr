@@ -114,6 +114,8 @@ Node 24 (version de la CI ; aucun `.nvmrc` ni `engines` dans le repo). Sur ce po
 - Plan Workers **gratuit** : environ 13 000 GB-s de durée par jour pour les Durable Objects. Un dépassement fait tomber les salles jusqu'à 00:00 UTC.
 - Surveillance hors repo (VPS du mainteneur) : une sonde de bout en bout toutes les 10 min (salle `__probe__`, sans `join` pour ne pas déclencher la minuterie d'élection) et un relevé horaire du quota, alertes Telegram. Le `join` y est refusé (`forbidden`), car la garde de déploiement ignore cette salle. Ne pas renommer la salle `__probe__`, ni changer la réponse `not_joined` à un `set_name` sans `join`, sans mettre la sonde à jour. La sonde ferme sa connexion en quelques secondes et n'envoie qu'une trame, donc ni la coupure d'inactivité de 2 h ni la fermeture à 5 min sans `join` ne la concernent.
 - Vérifications rapides : `curl https://pokrr.app/api/health`, page `/fr/status`, `npx wrangler tail pokrr`.
+- **Logs d'une salle** (`player_joined`, `vote_cast`...) : `npx wrangler tail pokrr --format pretty --search <code de salle>`. Ils n'arrivent pas en direct mais en un seul bloc, quand le Durable Object a fini de travailler : après la dernière déconnexion, plus 1 min si l'admin vient de partir (minuterie d'élection). `ws_connect` arrive dès la fermeture de la connexion. Une salle ouverte paraît donc muette : lancer `tail` avant, et le laisser tourner plus d'1 min après (mesuré en production le 2027-01-02).
+- **Script WebSocket** : fermer avec un code (`ws.close(1000)`). Sans code, PartyServer ne renvoie pas la trame de fermeture et la connexion reste ouverte tant que le script tourne. Les navigateurs (1001) et `partysocket` (1000) ne sont pas concernés.
 
 ## Glossaire
 
