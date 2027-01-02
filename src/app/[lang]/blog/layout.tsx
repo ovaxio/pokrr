@@ -16,7 +16,7 @@ export default async function BlogLayout({
 
   return (
     <div className="min-h-screen bg-bg text-fg">
-      <SiteHeader locale={lang} />
+      <SiteHeader locale={lang} logoFade={false} />
       <main className="mx-auto max-w-2xl px-6 py-12">
         {children}
       </main>
