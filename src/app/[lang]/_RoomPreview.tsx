@@ -223,7 +223,7 @@ export default function RoomPreview({ locale }: { locale: string }) {
                     type="button"
                     tabIndex={-1}
                     className={[
-                      "flex h-16 cursor-not-allowed items-center justify-center rounded-lg border text-xl font-semibold opacity-40",
+                      "flex h-16 cursor-not-allowed items-center justify-center rounded-lg border text-xl font-semibold opacity-70",
                       card === SELECTED
                         ? "border-indigo-400 bg-indigo-600 text-white shadow-md shadow-indigo-900/40"
                         : "border-token-strong bg-surface text-fg",
@@ -239,7 +239,7 @@ export default function RoomPreview({ locale }: { locale: string }) {
         </div>
 
         {/* Caption — visible aux lecteurs d'écran */}
-        <p className="text-center text-xs text-neutral-500">
+        <p className="text-center text-xs text-neutral-400">
           {isFr
             ? "Après la révélation : votes de l'équipe, médiane, suggestion Fibonacci et distribution en un coup d'œil."
             : "After the reveal: everyone's votes, median, Fibonacci suggestion and distribution at a glance."}

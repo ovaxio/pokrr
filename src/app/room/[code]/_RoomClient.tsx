@@ -104,9 +104,9 @@ export default function RoomClient({ roomId }: { roomId: string }) {
 
   return (
     <div className="min-h-screen bg-bg text-fg">
-      <h1 className="sr-only">{d.roomSrTitlePrefix} {roomId}</h1>
-
       <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-5 px-4 py-5 sm:px-6 sm:gap-6 sm:py-6">
+        <h1 className="sr-only">{d.roomSrTitlePrefix} {roomId}</h1>
+
         <header className="flex items-center justify-between gap-3 text-sm">
           <Link href="/" className="font-bold tracking-tight text-lg text-fg hover:text-indigo-500">
             pokrr

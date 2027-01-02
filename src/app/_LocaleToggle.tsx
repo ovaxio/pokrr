@@ -25,7 +25,7 @@ export default function LocaleToggle() {
     <button
       type="button"
       onClick={switchLocale}
-      aria-label={nextLocale === "en" ? "Switch to English" : "Passer en français"}
+      aria-label={nextLocale === "en" ? "EN, switch to English" : "FR, passer en français"}
       className="inline-flex items-center rounded border border-token bg-surface px-2 py-1 text-xs font-medium text-fg-soft transition hover:bg-surface-2"
     >
       {nextLocale.toUpperCase()}

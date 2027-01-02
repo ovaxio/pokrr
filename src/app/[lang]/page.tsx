@@ -169,7 +169,7 @@ export default async function LangHome({ params }: { params: Promise<Record<stri
         </div>
       </section>
 
-      <section className="border-t border-token bg-surface px-6 py-16">
+      <section aria-label="Guides" className="border-t border-token bg-surface px-6 py-16">
         <div className="mx-auto max-w-2xl space-y-6">
           <h2 className="text-lg font-semibold tracking-tight">
             {d.guidesTitle}
