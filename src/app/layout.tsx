@@ -6,6 +6,7 @@ import "./globals.css";
 import ThemeScript from "./_ThemeScript";
 import { Analytics } from "@vercel/analytics/next";
 import { locales, defaultLocale } from "@/i18n/shared";
+import { SITE_URL } from "@/lib/site";
 
 const geist = Geist({
   subsets: ["latin"],
@@ -14,7 +15,6 @@ const geist = Geist({
 });
 
 const SITE_NAME = "pokrr";
-const SITE_URL = "https://pokrr.app";
 const SITE_DESCRIPTION =
   "Planning poker en ligne gratuit, sans inscription, sans pub. Fibonacci, T-Shirt, heures. Crée une salle, partage le lien, vote.";
 

@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/shared";
 import { registry } from "@/content/blog/registry";
 import { changelog } from "@/content/changelog";
-
-const SITE_URL = "https://pokrr.app";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const langAlternates = Object.fromEntries(locales.map((l) => [l, `${SITE_URL}/${l}`]));

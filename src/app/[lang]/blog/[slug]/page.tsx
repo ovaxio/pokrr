@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { registry, getPost, type Lang } from "@/content/blog/registry";
 import { getDict, locales } from "@/i18n/shared";
+import { SITE_URL } from "@/lib/site";
 
 const mdxComponents = {
   table: (props: ComponentPropsWithoutRef<"table">) => (
@@ -12,8 +13,6 @@ const mdxComponents = {
     </div>
   ),
 };
-
-const SITE_URL = "https://pokrr.app";
 
 export async function generateStaticParams() {
   return Object.entries(registry).flatMap(([lang, posts]) =>

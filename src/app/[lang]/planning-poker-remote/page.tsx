@@ -3,10 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { locales } from "@/i18n/shared";
 import type { Locale } from "@/i18n/types";
-import LocaleToggle from "../../_LocaleToggle";
-import ThemeToggle from "../../_ThemeToggle";
-
-const SITE_URL = "https://pokrr.app";
+import SiteHeader from "../../_SiteHeader";
+import { SITE_URL } from "@/lib/site";
 
 type Props = { params: Promise<{ lang: string }> };
 
@@ -267,17 +265,7 @@ export default async function RemotePage({ params }: Props) {
       />
 
       <div className="min-h-screen bg-bg text-fg">
-        <header className="sticky top-0 z-10 border-b border-token bg-bg/80 backdrop-blur">
-          <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-3">
-            <Link href={`/${locale}`} className="font-bold tracking-tight text-fg hover:text-accent transition-colors">
-              pokrr
-            </Link>
-            <div className="flex items-center gap-2">
-              <LocaleToggle />
-              <ThemeToggle />
-            </div>
-          </div>
-        </header>
+        <SiteHeader locale={locale} />
 
         <main className="mx-auto max-w-2xl px-6 py-14 space-y-20">
 

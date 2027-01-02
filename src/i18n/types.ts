@@ -155,6 +155,13 @@ export type Dict = {
   themeDark: string;
 
   // Blog
+  // Section Guides de la home
+  guidesTitle: string;
+  guidesRemote: string;
+  guidesScrum: string;
+  guidesComplete: string;
+  guidesAll: string;
+
   blogSubtitle: string;
   blogEmpty: string;
   blogBackLink: string;
