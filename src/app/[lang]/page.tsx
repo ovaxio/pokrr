@@ -8,8 +8,7 @@ import LocaleToggle from "../_LocaleToggle";
 import RoomPreview from "./_RoomPreview";
 import { locales, getDict } from "@/i18n/shared";
 import type { Locale } from "@/i18n/types";
-
-const SITE_URL = "https://pokrr.app";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -173,27 +172,27 @@ export default async function LangHome({ params }: { params: Promise<Record<stri
       <section className="border-t border-token bg-surface px-6 py-16">
         <div className="mx-auto max-w-2xl space-y-6">
           <h2 className="text-lg font-semibold tracking-tight">
-            Guides
+            {d.guidesTitle}
           </h2>
           <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 text-sm">
             <li>
               <a href={`/${locale}/planning-poker-remote`} className="block rounded-lg border border-token px-4 py-3 hover:border-accent hover:text-accent transition-colors">
-                {locale === "fr" ? "Planning poker en remote →" : "Remote planning poker →"}
+                {d.guidesRemote}
               </a>
             </li>
             <li>
               <a href={`/${locale}/planning-poker-scrum`} className="block rounded-lg border border-token px-4 py-3 hover:border-accent hover:text-accent transition-colors">
-                {locale === "fr" ? "Planning poker Scrum →" : "Scrum planning poker →"}
+                {d.guidesScrum}
               </a>
             </li>
             <li>
               <a href={`/${locale}/blog/${locale === "fr" ? "guide-complet-planning-poker" : "complete-guide-planning-poker"}`} className="block rounded-lg border border-token px-4 py-3 hover:border-accent hover:text-accent transition-colors">
-                {locale === "fr" ? "Guide complet du planning poker →" : "Complete planning poker guide →"}
+                {d.guidesComplete}
               </a>
             </li>
             <li>
               <a href={`/${locale}/blog`} className="block rounded-lg border border-token px-4 py-3 hover:border-accent hover:text-accent transition-colors">
-                {locale === "fr" ? "Tous les articles →" : "All articles →"}
+                {d.guidesAll}
               </a>
             </li>
           </ul>

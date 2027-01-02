@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { getDict, locales } from "@/i18n/shared";
 import type { Locale } from "@/i18n/types";
 import RoomClient from "../../../room/[code]/_RoomClient";
-
-const SITE_URL = "https://pokrr.app";
+import { SITE_URL } from "@/lib/site";
 
 export async function generateMetadata({
   params,

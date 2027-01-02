@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import ThemeToggle from "../../_ThemeToggle";
-import LocaleToggle from "../../_LocaleToggle";
+import SiteHeader from "../../_SiteHeader";
 import { getDict } from "@/i18n/shared";
 import type { Locale } from "@/i18n/types";
 
@@ -17,17 +16,7 @@ export default async function BlogLayout({
 
   return (
     <div className="min-h-screen bg-bg text-fg">
-      <header className="sticky top-0 z-10 border-b border-token bg-bg/80 backdrop-blur">
-        <div className="mx-auto flex max-w-2xl items-center justify-between px-6 py-3">
-          <Link href={`/${lang}`} className="font-bold tracking-tight text-fg hover:text-accent">
-            pokrr
-          </Link>
-          <div className="flex items-center gap-2">
-            <LocaleToggle />
-            <ThemeToggle />
-          </div>
-        </div>
-      </header>
+      <SiteHeader locale={lang} />
       <main className="mx-auto max-w-2xl px-6 py-12">
         {children}
       </main>

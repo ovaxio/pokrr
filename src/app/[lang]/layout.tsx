@@ -4,8 +4,7 @@ import { notFound } from "next/navigation";
 import { DictProvider } from "@/i18n/DictContext";
 import { locales, getDict } from "@/i18n/shared";
 import type { Locale } from "@/i18n/types";
-
-const SITE_URL = "https://pokrr.app";
+import { SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
   return locales.map((lang) => ({ lang }));

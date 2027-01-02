@@ -203,6 +203,13 @@ export const fr: Dict = {
   themeLight: "clair",
   themeDark: "sombre",
 
+  // Section Guides de la home
+  guidesTitle: "Guides",
+  guidesRemote: "Planning poker en remote →",
+  guidesScrum: "Planning poker Scrum →",
+  guidesComplete: "Guide complet du planning poker →",
+  guidesAll: "Tous les articles →",
+
   blogSubtitle: "Guides sur le planning poker pour les équipes agiles.",
   blogEmpty: "Bientôt.",
   blogBackLink: "Tous les articles",
