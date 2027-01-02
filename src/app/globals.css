@@ -53,9 +53,9 @@ h1, h2, h3 {
   --fg:           oklch(93.8% 0.006 270);
   --fg-soft:      oklch(85.5% 0.007 270);
   --muted:        oklch(71.0% 0.007 270);
-  --faint:        oklch(51.5% 0.005 270);
+  --faint:        oklch(60.0% 0.005 270);
   /* Accent */
-  --accent:       oklch(59.6% 0.269 265);
+  --accent:       oklch(60.5% 0.269 265);
   --accent-soft:  oklch(18.4% 0.096 271);
 }
 

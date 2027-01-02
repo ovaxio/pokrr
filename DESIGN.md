@@ -40,8 +40,8 @@ All values are committed in `src/app/globals.css` as CSS custom properties and a
 | `--fg` | `#ededed` | Primary text |
 | `--fg-soft` | `#d4d4d4` | Secondary text |
 | `--muted` | `#a3a3a3` | Tertiary text |
-| `--faint` | `#737373` | Placeholder |
-| `--accent` | `#6366f1` | Indigo 500 (lighter for dark bg) |
+| `--faint` | `#7f8083` | Placeholder |
+| `--accent` | `#2f6aff` | Lighter than light theme, for dark bg |
 | `--accent-soft` | `#1e1b4b` | Accent tint (dark) |
 
 ### Semantic color aliases (Tailwind)
